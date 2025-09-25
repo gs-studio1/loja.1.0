@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiveM Store - Loja com Categorias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- SDK do Mercado Pago -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fas fa-cogs"></i>
+                <span>FiveM Store</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active">Início</a>
+                <a href="#categorias">Categorias</a>
+                <a href="#produtos">Produtos</a>
+                <a href="#discord">Discord</a>
+            </div>
+            <div class="header-actions">
+                <div class="cart-icon" onclick="openCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Loja de Recursos FiveM</h1>
+            <p>Scripts, bases, bots e muito mais para o seu servidor. Pagamento seguro via Mercado Pago.</p>
+            <button class="btn btn-success" onclick="scrollToCategories()">Ver Categorias</button>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section" id="categorias">
+        <div class="categories-container">
+            <h2 class="categories-title">Nossas Categorias</h2>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Categorias carregadas via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="container" id="produtos">
+        <h2 class="section-title">Nossos Produtos</h2>
+        
+        <!-- Filtros de Categoria -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <button class="btn-category active" onclick="filterProducts('all')">
+                Todos os Produtos <span class="category-count" id="count-all">0</span>
+            </button>
+            <!-- Botões de categoria serão gerados via JavaScript -->
+        </div>
+        
+        <div class="products-grid" id="productsGrid">
+            <!-- Produtos carregados via JavaScript -->
+        </div>
+    </section>
+
+    <!-- Discord Section -->
+    <section class="discord-section" id="discord">
+        <div class="discord-content">
+            <div class="discord-icon">
+                <i class="fab fa-discord"></i>
+            </div>
+            <h2>Suporte via Discord</h2>
+            <p>Entre no nosso Discord para suporte pós-venda e comunidade.</p>
+            <button class="btn btn-primary" onclick="joinDiscord()">
+                <i class="fab fa-discord"></i> Entrar no Discord
+            </button>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Seu Carrinho</h2>
+                <button class="close-modal" onclick="closeCart()">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Itens do carrinho -->
+            </div>
+            <div class="cart-total">
+                Total: R$ <span id="cartTotal">0,00</span>
+            </div>
+            <button class="btn btn-success" style="width: 100%;" onclick="openCheckout()">
+                💳 Finalizar Compra
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Finalizar Pagamento</h2>
+                <button class="close-modal" onclick="closeCheckout()">&times;</button>
+            </div>
+            
+            <div class="checkout-section">
+                <h3>Resumo do Pedido</h3>
+                <div id="checkoutSummary"></div>
+                <div class="cart-total">
+                    Total: R$ <span id="checkoutTotal">0,00</span>
+                </div>
+            </div>
+
+            <div class="checkout-section">
+                <h3>Escolha a Forma de Pagamento</h3>
+                <div class="payment-methods">
+                    <div class="payment-method active" onclick="selectPayment('mercado-pago')">
+                        <i class="fas fa-credit-card"></i>
+                        <div>Mercado Pago</div>
+                    </div>
+                    <div class="payment-method" onclick="selectPayment('pix')">
+                        <i class="fas fa-qrcode"></i>
+                        <div>PIX</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Container do Mercado Pago -->
+            <div id="mercado-pago-checkout" class="payment-container">
+                <div id="mercadopago-button"></div>
+            </div>
+
+            <!-- Container do PIX -->
+            <div id="pix-checkout" class="payment-container" style="display: none;">
+                <div style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-qrcode" style="font-size: 4rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                    <h3>Pagamento via PIX</h3>
+                    <p>Chave PIX: <strong>gustavosaraiva2627@gmail.com</strong></p>
+                    <div style="background: white; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PIXgustavosaraiva2627%40gmail.com" 
+                             alt="QR Code PIX" style="width: 200px; height: 200px;">
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.9rem;">
+                        Após o pagamento, envie o comprovante para nosso Discord.
+                    </p>
+                    <button class="btn btn-success" onclick="confirmPixPayment()">
+                        <i class="fas fa-check"></i> Já Paguei
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div style="text-align: center; padding: 2rem;">
+                <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                <h2>🎉 Compra Realizada!</h2>
+                <p style="margin: 1rem 0;">Seu pedido foi processado com sucesso!</p>
+                <p style="color: var(--gray);">Os produtos serão enviados para seu email em até 24h.</p>
+                <div style="margin: 2rem 0; padding: 1rem; background: var(--darker); border-radius: 8px;">
+                    <strong>Nº do Pedido:</strong> <span id="orderNumber">#0001</span>
+                </div>
+                <button class="btn btn-primary" onclick="closeSuccessModal()">
+                    <i class="fas fa-home"></i> Voltar à Loja
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <footer>
+        <div class="footer-content">
+            <div>
+                <h3>FiveM Store</h3>
+                <p>Loja oficial de recursos para FiveM</p>
+            </div>
+            <div>
+                <h3>Pagamento Seguro</h3>
+                <p>Transações protegidas pelo Mercado Pago</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2024 FiveM Store. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
