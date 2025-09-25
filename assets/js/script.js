@@ -599,7 +599,121 @@
                     modal.style.display = 'none';
                 }
             });
+
+                 // ========== WEBHOOK DISCORD ==========
+        const WEBHOOK_URL = 'https://discord.com/api/webhooks/1420812510453567599/0sWwyBnMPK_QYRWc6wdtH2UnWYPuv6I3VT7Oi_lf3Gu0-o2Tiz1niWpHgaBESvjMnMhG'; // COLE SUA URL DO WEBHOOK AQUI
+
+        async function enviarWebhookDiscord(pedidoInfo) {
+            if (!WEBHOOK_URL || WEBHOOK_URL.includes('SEU_WEBHOOK_AQUI')) {
+                console.log('Webhook não configurado');
+                return;
+            }
+
+            const embed = {
+                title: "🎉 NOVA VENDA REALIZADA!",
+                color: 3066993, // Verde
+                fields: [
+                    { name: "Nº do Pedido", value: pedidoInfo.numero, inline: true },
+                    { name: "Valor Total", value: `R$ ${pedidoInfo.total}`, inline: true },
+                    { name: "Forma de Pagamento", value: pedidoInfo.metodo, inline: true },
+                    { name: "Itens", value: pedidoInfo.itens.join('\n') || 'Nenhum item' },
+                    { name: "Data", value: new Date().toLocaleString('pt-BR') },
+                    { name: "Status", value: "🟢 Pagamento Aprovado" }
+                ],
+                timestamp: new Date().toISOString(),
+                footer: { text: "FiveM Store - Sistema Automático" }
+            };
+
+            try {
+                await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        embeds: [embed],
+                        content: `📦 **Nova venda realizada!** - ${pedidoInfo.numero}`
+                    })
+                });
+                console.log('Webhook enviado com sucesso');
+            } catch (error) {
+                console.error('Erro ao enviar webhook:', error);
+            }
+        }
+
+        async function enviarWebhookPIX() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itens = cart.map(item => `• ${item.name} x${item.quantity} - R$ ${(item.price * item.quantity).toFixed(2)}`);
+            
+            const pedidoInfo = {
+                numero: '#' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                total: total.toFixed(2),
+                metodo: 'PIX',
+                itens: itens
+            };
+            
+            await enviarWebhookDiscord(pedidoInfo);
+            return pedidoInfo.numero; // Retorna o número do pedido
+        }
+
+        async function enviarWebhookMercadoPago() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itens = cart.map(item => `• ${item.name} x${item.quantity} - R$ ${(item.price * item.quantity).toFixed(2)}`);
+            
+            const pedidoInfo = {
+                numero: '#' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                total: total.toFixed(2),
+                metodo: 'Mercado Pago',
+                itens: itens
+            };
+            
+            await enviarWebhookDiscord(pedidoInfo);
+            return pedidoInfo.numero; // Retorna o número do pedido
+        }
+
+        // ========== MODIFICAR FUNÇÕES EXISTENTES ==========
+
+        // Modifique a função confirmPixPayment
+        async function confirmPixPayment() {
+            showNotification('Processando pagamento PIX...');
+            
+            // ✅ ADICIONAR WEBHOOK
+            const numeroPedido = await enviarWebhookPIX();
+            
+            setTimeout(() => {
+                closeCheckout();
+                showSuccessModal(numeroPedido); // Passar número do pedido
+            }, 2000);
+        }
+
+        // Modifique a função checkPaymentStatus
+        async function checkPaymentStatus() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+            
+            if (status === 'success') {
+                // ✅ ADICIONAR WEBHOOK
+                const numeroPedido = await enviarWebhookMercadoPago();
+                showSuccessModal(numeroPedido);
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else if (status === 'failure') {
+                showNotification('Pagamento recusado. Tente novamente.', 'error');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        // Modifique a função showSuccessModal para aceitar número do pedido
+        function showSuccessModal(numeroPedido = null) {
+            // Gerar número de pedido aleatório se não fornecido
+            const orderNumber = numeroPedido || '#' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            document.getElementById('orderNumber').textContent = orderNumber;
+            
+            // Limpar carrinho
+            cart = [];
+            updateCart();
+            
+            document.getElementById('successModal').style.display = 'block';
+        }
         }
 
     
+
 
