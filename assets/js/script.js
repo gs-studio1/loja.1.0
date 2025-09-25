@@ -106,19 +106,19 @@
             // BOTS
             {
                 id: 7,
-                name: "Bot de Economia Discord",
+                name: "Bot de WL",
                 category: "bots",
-                description: "Bot integrado com economia do FiveM e sistema de loja virtual.",
-                price: 29.90,
+                description: "Bot WL  sistema de liberar id ,vrpex ser quiser pra creative entre nosso dc abra um ticket por favor.",
+                price: 25.00,
                 icon: "fas fa-robot",
                 featured: true
             },
             {
                 id: 8,
-                name: "Bot de Moderação",
+                name: "Bot de Infos Connect",
                 category: "bots",
-                description: "Bot completo para moderação do seu servidor Discord.",
-                price: 24.90,
+                description: "Bot completo de Status para  servidor Discord.",
+                price: 40.00,
                 icon: "fas fa-shield-alt"
             },
 
@@ -600,4 +600,5 @@
                 }
             });
         }
+
     
