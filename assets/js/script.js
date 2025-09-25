@@ -573,7 +573,7 @@
             showNotification('Redirecionando para o Discord...');
             // Substitua pelo link real do seu Discord
             setTimeout(() => {
-                window.open('https://discord.gg/fivem', '_blank');
+                window.open('https://discord.gg/YSEsraRqzf', '_blank');
             }, 1000);
         }
 
